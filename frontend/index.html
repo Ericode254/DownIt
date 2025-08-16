@@ -1,0 +1,1059 @@
+<!doctype html>
+<html>
+    <head>
+        <meta charset="UTF-8" />
+        <title>DownIt - Terminal Video Downloader</title>
+        <style>
+            body {
+                background: #0c0c0c;
+                color: #00ff00;
+                font-family: "Courier New", monospace;
+                padding: 20px;
+                margin: 0;
+            }
+            .terminal {
+                max-width: 1200px;
+                margin: 0 auto;
+                background: #111;
+                border: 2px solid #333;
+                padding: 20px;
+                border-radius: 8px;
+                box-shadow: 0 0 20px rgba(0, 255, 0, 0.1);
+            }
+            .title {
+                text-align: center;
+                font-size: 24px;
+                margin: 20px 0;
+                color: #00ff00;
+                text-shadow: 0 0 10px #00ff00;
+            }
+            .section {
+                margin: 20px 0;
+                padding: 15px;
+                background: #151515;
+                border: 1px solid #333;
+                border-radius: 4px;
+            }
+            .section h3 {
+                color: #00ffff;
+                margin-top: 0;
+                border-bottom: 1px solid #333;
+                padding-bottom: 5px;
+            }
+            .prompt {
+                color: #00ff00;
+                font-weight: bold;
+            }
+            input {
+                background: #222;
+                border: 1px solid #444;
+                color: #00ff00;
+                padding: 8px;
+                font-family: "Courier New", monospace;
+                border-radius: 3px;
+            }
+            input:focus {
+                outline: none;
+                border-color: #00ff00;
+                box-shadow: 0 0 5px rgba(0, 255, 0, 0.3);
+            }
+            button {
+                background: #333;
+                border: 1px solid #555;
+                color: #00ff00;
+                padding: 8px 12px;
+                cursor: pointer;
+                font-family: "Courier New", monospace;
+                border-radius: 3px;
+                transition: all 0.2s;
+            }
+            button:hover {
+                background: #444;
+                border-color: #00ff00;
+                box-shadow: 0 0 5px rgba(0, 255, 0, 0.3);
+            }
+            button:active {
+                background: #555;
+            }
+            button:disabled {
+                background: #222;
+                color: #666;
+                cursor: not-allowed;
+            }
+            .video-item {
+                background: #1a1a1a;
+                border: 1px solid #333;
+                padding: 15px;
+                margin: 10px 0;
+                border-radius: 4px;
+            }
+            .video-title {
+                color: #fff;
+                font-size: 16px;
+                margin-bottom: 8px;
+                font-weight: bold;
+            }
+            .video-meta {
+                color: #888;
+                font-size: 12px;
+                margin-bottom: 10px;
+            }
+            .video-actions {
+                margin-top: 10px;
+            }
+            .video-actions button {
+                margin-right: 10px;
+                margin-bottom: 5px;
+            }
+            .progress-container {
+                margin-top: 15px;
+                padding: 10px;
+                background: #0a0a0a;
+                border: 1px solid #333;
+                border-radius: 3px;
+                display: none;
+            }
+            .progress-title {
+                color: #00ffff;
+                font-weight: bold;
+                margin-bottom: 8px;
+            }
+            .progress-bar-container {
+                width: 100%;
+                height: 20px;
+                background: #222;
+                border: 1px solid #444;
+                border-radius: 3px;
+                overflow: hidden;
+                margin: 8px 0;
+            }
+            .progress-bar {
+                height: 100%;
+                background: linear-gradient(90deg, #00ff00, #00aa00);
+                width: 0%;
+                transition: width 0.3s ease;
+                border-radius: 2px;
+            }
+            .progress-text {
+                text-align: center;
+                color: #00ff00;
+                font-weight: bold;
+                margin: 5px 0;
+            }
+            .progress-status {
+                color: #888;
+                font-size: 11px;
+                margin-top: 5px;
+            }
+            .output {
+                background: #0a0a0a;
+                border: 1px solid #333;
+                padding: 10px;
+                max-height: 200px;
+                overflow-y: auto;
+                white-space: pre-wrap;
+                font-family: "Courier New", monospace;
+                border-radius: 3px;
+            }
+            .error {
+                color: #ff4444;
+            }
+            .success {
+                color: #00ff00;
+            }
+            .warning {
+                color: #ffaa00;
+            }
+            .info {
+                color: #44aaff;
+            }
+            .search-container {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                margin-bottom: 15px;
+            }
+            .file-item {
+                background: #222;
+                border: 1px solid #444;
+                padding: 10px;
+                margin: 5px 0;
+                border-radius: 3px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            .file-info {
+                flex-grow: 1;
+            }
+            .file-name {
+                color: #00ffff;
+                font-weight: bold;
+            }
+            .file-meta {
+                color: #888;
+                font-size: 11px;
+            }
+            .status {
+                padding: 5px 10px;
+                border-radius: 3px;
+                margin: 5px 0;
+                font-weight: bold;
+            }
+            .status-online {
+                background: #004400;
+                color: #00ff00;
+            }
+            .status-offline {
+                background: #440000;
+                color: #ff4444;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="terminal">
+            <div class="title">DownIt - Terminal Video Downloader</div>
+
+            <div class="section">
+                <h3>🔍 Search Videos</h3>
+                <div class="search-container">
+                    <span class="prompt">search></span>
+                    <input
+                        type="text"
+                        id="searchInput"
+                        placeholder="Enter search query or video URL"
+                        style="flex-grow: 1"
+                    />
+                    <button onclick="searchVideos()" id="searchBtn">
+                        Search
+                    </button>
+                </div>
+                <div id="statusIndicator" class="status status-offline">
+                    Backend: Checking...
+                </div>
+                <button
+                    onclick="runNetworkDiagnostics()"
+                    id="networkTestBtn"
+                    style="margin-top: 10px"
+                >
+                    🔍 Run Network Test
+                </button>
+                <div class="output" id="output">
+                    DownIt Terminal Ready. Backend: http://localhost:5000
+                </div>
+            </div>
+
+            <div id="results"></div>
+
+            <!-- Active Downloads Progress Section -->
+            <div class="section" id="progressSection" style="display: none">
+                <h3>📊 Download Progress</h3>
+                <div id="progressList"></div>
+            </div>
+
+            <div class="section">
+                <h3>📁 Downloaded Files</h3>
+                <button onclick="refreshFiles()">Refresh Files</button>
+                <div id="files"></div>
+            </div>
+        </div>
+
+        <script>
+            // Configuration
+            const BACKEND_URL = "http://localhost:5000";
+
+            // Track active downloads
+            let activeDownloads = new Map();
+            let progressCheckInterval = null;
+
+            function log(msg, type = "info") {
+                const output = document.getElementById("output");
+                const time = new Date().toLocaleTimeString();
+                const className =
+                    type === "error"
+                        ? "error"
+                        : type === "success"
+                          ? "success"
+                          : type === "warning"
+                            ? "warning"
+                            : "info";
+                output.innerHTML += `<div class="${className}">[${time}] ${msg}</div>`;
+                output.scrollTop = output.scrollHeight;
+            }
+
+            function updateStatus(online) {
+                const indicator = document.getElementById("statusIndicator");
+                if (online) {
+                    indicator.className = "status status-online";
+                    indicator.textContent = "Backend: Online ✓";
+                } else {
+                    indicator.className = "status status-offline";
+                    indicator.textContent = "Backend: Offline ✗";
+                }
+            }
+
+            async function checkBackendStatus() {
+                try {
+                    const response = await fetch(`${BACKEND_URL}/api/health`, {
+                        timeout: 5000,
+                    });
+                    if (response.ok) {
+                        updateStatus(true);
+                        return true;
+                    } else {
+                        updateStatus(false);
+                        return false;
+                    }
+                } catch (error) {
+                    updateStatus(false);
+                    return false;
+                }
+            }
+
+            async function runNetworkDiagnostics() {
+                const testBtn = document.getElementById("networkTestBtn");
+                testBtn.disabled = true;
+                testBtn.textContent = "🔍 Testing...";
+
+                log("🔍 Running comprehensive network diagnostics...", "info");
+
+                try {
+                    const response = await fetch(
+                        `${BACKEND_URL}/api/network-test`,
+                    );
+
+                    if (!response.ok) {
+                        throw new Error(
+                            `HTTP ${response.status}: ${response.statusText}`,
+                        );
+                    }
+
+                    const data = await response.json();
+
+                    if (data.error) {
+                        log(`❌ Network test error: ${data.error}`, "error");
+                    } else {
+                        log("📊 Network Diagnostics Results:", "info");
+
+                        const results = data.results;
+                        for (const [service, status] of Object.entries(
+                            results,
+                        )) {
+                            const isOk = status.includes("OK");
+                            const icon = isOk ? "✅" : "❌";
+                            const type = isOk ? "success" : "error";
+                            log(
+                                `${icon} ${service.toUpperCase()}: ${status}`,
+                                type,
+                            );
+                        }
+
+                        if (data.all_ok) {
+                            log(
+                                "🎉 All network tests passed! The issue might be temporary.",
+                                "success",
+                            );
+                        } else {
+                            log(
+                                "⚠️ Some network tests failed. This explains the download issues.",
+                                "warning",
+                            );
+                            log("💡 Try these solutions:", "info");
+
+                            if (!results.dns.includes("OK")) {
+                                log(
+                                    "   • Check your DNS settings (try 8.8.8.8)",
+                                    "info",
+                                );
+                            }
+                            if (!results.https.includes("OK")) {
+                                log(
+                                    "   • Check firewall/proxy settings",
+                                    "info",
+                                );
+                            }
+                            if (!results.youtube.includes("OK")) {
+                                log(
+                                    "   • YouTube might be blocked or restricted",
+                                    "info",
+                                );
+                            }
+                            if (!results.yt_dlp.includes("OK")) {
+                                log(
+                                    "   • yt-dlp extraction failed - try updating",
+                                    "info",
+                                );
+                            }
+                        }
+                    }
+                } catch (error) {
+                    log(
+                        `❌ Network diagnostics failed: ${error.message}`,
+                        "error",
+                    );
+                    log("🔧 Make sure the backend is running", "warning");
+                } finally {
+                    testBtn.disabled = false;
+                    testBtn.textContent = "🔍 Run Network Test";
+                }
+            }
+
+            async function searchVideos() {
+                const query = document
+                    .getElementById("searchInput")
+                    .value.trim();
+                if (!query) {
+                    log("Please enter a search query", "error");
+                    return;
+                }
+
+                const searchBtn = document.getElementById("searchBtn");
+                searchBtn.disabled = true;
+                searchBtn.textContent = "Searching...";
+
+                log(`Searching for: ${query}`, "info");
+
+                try {
+                    const response = await fetch(`${BACKEND_URL}/api/search`, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            Accept: "application/json",
+                        },
+                        body: JSON.stringify({ query }),
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(
+                            `HTTP ${response.status}: ${response.statusText}`,
+                        );
+                    }
+
+                    const data = await response.json();
+
+                    if (data.error) {
+                        log(`Search error: ${data.error}`, "error");
+                    } else {
+                        displayResults(data.videos || []);
+                        log(
+                            `Found ${data.videos ? data.videos.length : 0} videos`,
+                            "success",
+                        );
+                    }
+                } catch (error) {
+                    log(`Search failed: ${error.message}`, "error");
+                    log(
+                        "Make sure the backend server is running on port 5000",
+                        "warning",
+                    );
+                } finally {
+                    searchBtn.disabled = false;
+                    searchBtn.textContent = "Search";
+                }
+            }
+
+            function displayResults(videos) {
+                const container = document.getElementById("results");
+
+                if (!videos || videos.length === 0) {
+                    container.innerHTML =
+                        '<div class="section"><h3>❌ No results found</h3></div>';
+                    return;
+                }
+
+                let html = '<div class="section"><h3>🎥 Search Results</h3>';
+
+                videos.forEach((video, index) => {
+                    const title = escapeHtml(video.title || "Unknown Title");
+                    const uploader = escapeHtml(video.uploader || "Unknown");
+                    const duration = escapeHtml(video.duration || "Unknown");
+                    const viewCount = video.view_count
+                        ? formatNumber(video.view_count)
+                        : "Unknown";
+                    const videoUrl = escapeHtml(video.url || "");
+
+                    html += `
+                    <div class="video-item" data-index="${index}">
+                        <div class="video-title">${title}</div>
+                        <div class="video-meta">
+                            👤 ${uploader} | ⏱️ ${duration} | 👁️ ${viewCount} views
+                        </div>
+                        <div class="video-actions">
+                            <button onclick="downloadVideo('${videoUrl}', 'best', 'video', '${title}')" id="videoBtn_${index}">📹 Download Video</button>
+                            <button onclick="downloadVideo('${videoUrl}', 'bestaudio', 'audio', '${title}')" id="audioBtn_${index}">🎵 Download Audio</button>
+                            <button onclick="getVideoInfo('${videoUrl}')">ℹ️ More Info</button>
+                        </div>
+
+                        <!-- Progress bar for this video -->
+                        <div class="progress-container" id="progress_${index}" style="display: none;">
+                            <div class="progress-title" id="progressTitle_${index}">Preparing download...</div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" id="progressBar_${index}" style="width: 0%;"></div>
+                            </div>
+                            <div class="progress-text" id="progressText_${index}">0%</div>
+                            <div class="progress-status" id="progressStatus_${index}">Initializing...</div>
+                        </div>
+                    </div>
+                `;
+                });
+
+                html += "</div>";
+                container.innerHTML = html;
+            }
+
+            async function downloadVideo(url, formatId, type, title) {
+                if (!url) {
+                    log("Error: No video URL provided", "error");
+                    return;
+                }
+
+                const videoIndex = getCurrentVideoIndex(url);
+                const progressContainer = document.getElementById(
+                    `progress_${videoIndex}`,
+                );
+                const progressBar = document.getElementById(
+                    `progressBar_${videoIndex}`,
+                );
+                const progressText = document.getElementById(
+                    `progressText_${videoIndex}`,
+                );
+                const progressStatus = document.getElementById(
+                    `progressStatus_${videoIndex}`,
+                );
+                const progressTitle = document.getElementById(
+                    `progressTitle_${videoIndex}`,
+                );
+                const videoBtn = document.getElementById(
+                    `videoBtn_${videoIndex}`,
+                );
+                const audioBtn = document.getElementById(
+                    `audioBtn_${videoIndex}`,
+                );
+
+                // Show progress container
+                if (progressContainer) {
+                    progressContainer.style.display = "block";
+                    progressTitle.textContent = `Downloading ${type}: ${title}`;
+                    progressStatus.textContent = `Preparing ${type} download...`;
+                    progressBar.style.width = "0%";
+                    progressText.textContent = "0%";
+                }
+
+                // Disable buttons during download
+                if (videoBtn) videoBtn.disabled = true;
+                if (audioBtn) audioBtn.disabled = true;
+
+                log(`🚀 Starting ${type} download...`, "info");
+                log(`📝 URL: ${url}`, "info");
+
+                try {
+                    const payload = {
+                        url: url,
+                        format_id: formatId,
+                        type: type,
+                    };
+
+                    log(`📤 Sending download request...`, "info");
+
+                    const response = await fetch(
+                        `${BACKEND_URL}/api/download`,
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                                Accept: "application/json",
+                            },
+                            body: JSON.stringify(payload),
+                        },
+                    );
+
+                    if (!response.ok) {
+                        const errorText = await response.text();
+                        throw new Error(
+                            `HTTP ${response.status}: ${errorText}`,
+                        );
+                    }
+
+                    const data = await response.json();
+
+                    if (data.error) {
+                        log(`❌ Download error: ${data.error}`, "error");
+                        if (progressStatus)
+                            progressStatus.textContent = `Error: ${data.error}`;
+                    } else {
+                        log(`✅ Download started successfully!`, "success");
+
+                        // Add to active downloads tracking
+                        const downloadInfo = {
+                            type: type,
+                            title: title,
+                            videoIndex: videoIndex,
+                            startTime: Date.now(),
+                        };
+
+                        console.log("[FRONTEND] Adding to activeDownloads:", {
+                            url: url,
+                            downloadInfo: downloadInfo,
+                            videoIndex: videoIndex,
+                        });
+
+                        activeDownloads.set(url, downloadInfo);
+
+                        console.log(
+                            "[FRONTEND] activeDownloads size after adding:",
+                            activeDownloads.size,
+                        );
+                        console.log(
+                            "[FRONTEND] activeDownloads contents:",
+                            Array.from(activeDownloads.entries()),
+                        );
+
+                        // Start progress monitoring
+                        console.log(
+                            "[FRONTEND] Starting progress monitoring...",
+                        );
+                        startProgressMonitoring();
+
+                        if (progressStatus)
+                            progressStatus.textContent = `Download started...`;
+                    }
+                } catch (error) {
+                    log(`❌ Download failed: ${error.message}`, "error");
+                    if (progressStatus)
+                        progressStatus.textContent = `Failed: ${error.message}`;
+
+                    // Re-enable buttons on error
+                    if (videoBtn) videoBtn.disabled = false;
+                    if (audioBtn) audioBtn.disabled = false;
+                    if (progressContainer)
+                        progressContainer.style.display = "none";
+                }
+            }
+
+            function getCurrentVideoIndex(url) {
+                // Find the video index based on the URL from the displayed results
+                const videoItems = document.querySelectorAll(".video-item");
+                for (let i = 0; i < videoItems.length; i++) {
+                    const buttons = videoItems[i].querySelectorAll(
+                        'button[onclick*="downloadVideo"]',
+                    );
+                    if (buttons.length > 0) {
+                        const onclick = buttons[0].getAttribute("onclick");
+                        if (onclick && onclick.includes(url)) {
+                            return i;
+                        }
+                    }
+                }
+                return Date.now(); // Fallback to timestamp if not found
+            }
+
+            function startProgressMonitoring() {
+                console.log("[FRONTEND] startProgressMonitoring called");
+                console.log(
+                    "[FRONTEND] Current activeDownloads size:",
+                    activeDownloads.size,
+                );
+
+                if (progressCheckInterval) {
+                    console.log(
+                        "[FRONTEND] Clearing existing progress interval",
+                    );
+                    clearInterval(progressCheckInterval);
+                }
+
+                progressCheckInterval = setInterval(async () => {
+                    try {
+                        console.log("[FRONTEND] Checking download status...");
+                        const response = await fetch(
+                            `${BACKEND_URL}/api/download-status`,
+                        );
+                        if (response.ok) {
+                            const status = await response.json();
+                            console.log(
+                                "[FRONTEND] Received status from backend:",
+                                status,
+                            );
+                            updateProgressDisplay(status);
+
+                            // Stop monitoring if no active downloads
+                            if (
+                                status.status === "idle" ||
+                                status.status === "completed" ||
+                                status.status === "error"
+                            ) {
+                                if (activeDownloads.size === 0) {
+                                    console.log(
+                                        "[FRONTEND] Stopping progress monitoring - no active downloads",
+                                    );
+                                    clearInterval(progressCheckInterval);
+                                    progressCheckInterval = null;
+                                }
+                            }
+                        } else {
+                            console.error(
+                                "[FRONTEND] Failed to get status - response not ok:",
+                                response.status,
+                            );
+                        }
+                    } catch (error) {
+                        console.error(
+                            "[FRONTEND] Progress check error:",
+                            error,
+                        );
+                    }
+                }, 1000); // Check every second
+            }
+
+            function updateProgressDisplay(status) {
+                console.log(
+                    "[FRONTEND] updateProgressDisplay called with:",
+                    status,
+                );
+                console.log(
+                    "[FRONTEND] Active downloads size:",
+                    activeDownloads.size,
+                );
+
+                if (!status || activeDownloads.size === 0) {
+                    console.log(
+                        "[FRONTEND] No status or no active downloads, returning",
+                    );
+                    return;
+                }
+
+                // Update the most recent download's progress
+                const lastDownload = Array.from(activeDownloads.values()).pop();
+                console.log("[FRONTEND] Last download:", lastDownload);
+                if (!lastDownload) {
+                    console.log("[FRONTEND] No last download found, returning");
+                    return;
+                }
+
+                const videoIndex = lastDownload.videoIndex;
+                console.log("[FRONTEND] Using video index:", videoIndex);
+
+                const progressBar = document.getElementById(
+                    `progressBar_${videoIndex}`,
+                );
+                const progressText = document.getElementById(
+                    `progressText_${videoIndex}`,
+                );
+                const progressStatus = document.getElementById(
+                    `progressStatus_${videoIndex}`,
+                );
+                const videoBtn = document.getElementById(
+                    `videoBtn_${videoIndex}`,
+                );
+                const audioBtn = document.getElementById(
+                    `audioBtn_${videoIndex}`,
+                );
+                const progressContainer = document.getElementById(
+                    `progress_${videoIndex}`,
+                );
+
+                console.log("[FRONTEND] Progress elements found:", {
+                    progressBar: !!progressBar,
+                    progressText: !!progressText,
+                    progressStatus: !!progressStatus,
+                    progressContainer: !!progressContainer,
+                });
+
+                if (progressBar && progressText && progressStatus) {
+                    const progress = status.progress || "0%";
+                    const progressNum =
+                        parseFloat(progress.replace("%", "")) || 0;
+
+                    console.log("[FRONTEND] Updating progress:", {
+                        progress: progress,
+                        progressNum: progressNum,
+                        status: status.status,
+                    });
+
+                    progressBar.style.width = `${progressNum}%`;
+                    progressText.textContent = progress;
+
+                    if (status.status === "downloading") {
+                        const statusText = `Downloading... ${status.filename || "Unknown file"}`;
+                        console.log(
+                            "[FRONTEND] Setting downloading status:",
+                            statusText,
+                        );
+                        progressStatus.textContent = statusText;
+                    } else if (status.status === "completed") {
+                        progressStatus.textContent = `✅ Download completed: ${status.filename || "Unknown file"}`;
+                        progressBar.style.width = "100%";
+                        progressText.textContent = "100%";
+
+                        // Re-enable buttons
+                        if (videoBtn) videoBtn.disabled = false;
+                        if (audioBtn) audioBtn.disabled = false;
+
+                        // Hide progress after delay
+                        setTimeout(() => {
+                            if (progressContainer)
+                                progressContainer.style.display = "none";
+                        }, 3000);
+
+                        // Refresh file list
+                        refreshFiles();
+                        log(
+                            `✅ Download completed: ${status.filename}`,
+                            "success",
+                        );
+
+                        // Remove from active downloads
+                        for (let [url, download] of activeDownloads.entries()) {
+                            if (download.videoIndex === videoIndex) {
+                                activeDownloads.delete(url);
+                                break;
+                            }
+                        }
+                    } else if (status.status === "error") {
+                        const errorText = `❌ Error: ${status.error || "Unknown error"}`;
+                        console.log(
+                            "[FRONTEND] Setting error status:",
+                            errorText,
+                        );
+                        progressStatus.textContent = errorText;
+                        progressBar.style.backgroundColor = "#ff4444";
+
+                        // Re-enable buttons
+                        if (videoBtn) videoBtn.disabled = false;
+                        if (audioBtn) audioBtn.disabled = false;
+
+                        log(`❌ Download error: ${status.error}`, "error");
+
+                        // Remove from active downloads
+                        for (let [url, download] of activeDownloads.entries()) {
+                            if (download.videoIndex === videoIndex) {
+                                activeDownloads.delete(url);
+                                break;
+                            }
+                        }
+                    } else {
+                        console.log(
+                            "[FRONTEND] Unknown status:",
+                            status.status,
+                        );
+                    }
+                } else {
+                    console.error(
+                        "[FRONTEND] Missing progress elements for video index:",
+                        videoIndex,
+                    );
+                }
+            }
+
+            async function getVideoInfo(url) {
+                if (!url) {
+                    log("Error: No video URL provided", "error");
+                    return;
+                }
+
+                log(`📄 Getting video information...`, "info");
+
+                try {
+                    const response = await fetch(
+                        `${BACKEND_URL}/api/video-info`,
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                                Accept: "application/json",
+                            },
+                            body: JSON.stringify({ url }),
+                        },
+                    );
+
+                    if (!response.ok) {
+                        throw new Error(
+                            `HTTP ${response.status}: ${response.statusText}`,
+                        );
+                    }
+
+                    const data = await response.json();
+
+                    if (data.error) {
+                        log(`❌ Video info error: ${data.error}`, "error");
+                    } else {
+                        log(`📹 Title: ${data.title}`, "success");
+                        log(`👤 Uploader: ${data.uploader}`, "info");
+                        log(`⏱️ Duration: ${data.duration}`, "info");
+                        log(
+                            `🎬 Video formats: ${data.formats ? data.formats.length : 0}`,
+                            "info",
+                        );
+                        log(
+                            `🎵 Audio formats: ${data.audio_formats ? data.audio_formats.length : 0}`,
+                            "info",
+                        );
+                    }
+                } catch (error) {
+                    log(`❌ Video info failed: ${error.message}`, "error");
+                }
+            }
+
+            async function refreshFiles() {
+                log("📂 Refreshing file list...", "info");
+
+                try {
+                    const response = await fetch(
+                        `${BACKEND_URL}/api/downloads`,
+                    );
+
+                    if (!response.ok) {
+                        throw new Error(
+                            `HTTP ${response.status}: ${response.statusText}`,
+                        );
+                    }
+
+                    const data = await response.json();
+                    const container = document.getElementById("files");
+                    container.innerHTML = "";
+
+                    if (data.files && data.files.length > 0) {
+                        data.files.forEach((file) => {
+                            const div = document.createElement("div");
+                            div.className = "file-item";
+
+                            const fileName = escapeHtml(file.name);
+                            const fileSize = formatBytes(file.size);
+                            const modDate = new Date(
+                                file.modified * 1000,
+                            ).toLocaleString();
+
+                            div.innerHTML = `
+                                <div class="file-info">
+                                    <div class="file-name">${fileName}</div>
+                                    <div class="file-meta">📊 ${fileSize} | 📅 ${modDate}</div>
+                                </div>
+                                <button onclick="downloadFile('${escapeHtml(fileName)}')">💾 Download</button>
+                            `;
+                            container.appendChild(div);
+                        });
+                        log(
+                            `📁 Found ${data.files.length} downloaded files`,
+                            "success",
+                        );
+                    } else {
+                        container.innerHTML =
+                            '<div class="file-item">📭 No files found. Download some videos first!</div>';
+                        log("📭 No downloaded files found", "info");
+                    }
+                } catch (error) {
+                    log(`❌ Error loading files: ${error.message}`, "error");
+                    const container = document.getElementById("files");
+                    container.innerHTML =
+                        '<div class="file-item error">❌ Error loading files. Check backend connection.</div>';
+                }
+            }
+
+            function downloadFile(filename) {
+                if (!filename) {
+                    log("Error: No filename provided", "error");
+                    return;
+                }
+
+                log(`💾 Downloading file: ${filename}`, "info");
+                const downloadUrl = `${BACKEND_URL}/api/download-file/${encodeURIComponent(filename)}`;
+                window.open(downloadUrl, "_blank");
+            }
+
+            function escapeHtml(text) {
+                if (!text) return "";
+                const div = document.createElement("div");
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            function formatBytes(bytes) {
+                if (bytes === 0) return "0 Bytes";
+                const k = 1024;
+                const sizes = ["Bytes", "KB", "MB", "GB"];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return (
+                    parseFloat((bytes / Math.pow(k, i)).toFixed(2)) +
+                    " " +
+                    sizes[i]
+                );
+            }
+
+            function formatNumber(num) {
+                if (num >= 1000000) {
+                    return (num / 1000000).toFixed(1) + "M";
+                } else if (num >= 1000) {
+                    return (num / 1000).toFixed(1) + "K";
+                }
+                return num.toString();
+            }
+
+            async function testBackendConnectivity() {
+                log(`🔍 Testing backend connectivity...`, "info");
+                try {
+                    const response = await fetch(`${BACKEND_URL}/api/health`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        log(
+                            `✅ Backend is reachable: ${JSON.stringify(data)}`,
+                            "success",
+                        );
+                    } else {
+                        log(
+                            `❌ Backend responded with error: ${response.status}`,
+                            "error",
+                        );
+                    }
+                } catch (error) {
+                    log(
+                        `❌ Backend connectivity test failed: ${error.message}`,
+                        "error",
+                    );
+                }
+            }
+
+            // Initialize application
+            document.addEventListener("DOMContentLoaded", async () => {
+                log("🚀 DownIt Terminal Interface Loading...", "info");
+                log(`🔧 Backend URL: ${BACKEND_URL}`, "info");
+
+                // Check backend status
+                await checkBackendStatus().then((online) => {
+                    if (online) {
+                        log("✅ Backend server is online", "success");
+                        refreshFiles();
+                    } else {
+                        log("❌ Backend server is offline", "error");
+                        log(
+                            "🔧 Start the backend with: python start.py",
+                            "warning",
+                        );
+                    }
+                });
+
+                // Add enter key support for search
+                document
+                    .getElementById("searchInput")
+                    .addEventListener("keypress", (e) => {
+                        if (e.key === "Enter") {
+                            searchVideos();
+                        }
+                    });
+
+                log(
+                    "✅ Interface ready! Enter a search query to begin.",
+                    "success",
+                );
+            });
+
+            // Periodic backend health check (every 30 seconds)
+            setInterval(checkBackendStatus, 30000);
+
+            // Clean up on page unload
+            document.addEventListener("beforeunload", () => {
+                if (progressCheckInterval) {
+                    clearInterval(progressCheckInterval);
+                }
+            });
+        </script>
+    </body>
+</html>
